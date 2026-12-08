@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阿科 · AI 视频提示词生成器</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#20242b;background:#f4f6f8}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px}.wrap{max-width:820px;margin:auto}
+header{margin:8px 0 24px}h1{font-size:28px;margin:0 0 8px}p{color:#657080;line-height:1.6}
+.panel{background:white;border:1px solid #e2e6eb;border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 4px 18px #1822300a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 7px}
+input,textarea,select{width:100%;border:1px solid #d5dbe3;border-radius:9px;padding:11px;font:inherit;background:#fff;color:#20242b}
+textarea{min-height:88px;resize:vertical}.full{grid-column:1/-1}
+button{border:0;border-radius:9px;padding:12px 18px;font:inherit;font-weight:650;cursor:pointer;background:#245bd6;color:#fff}
+button.secondary{background:#edf1f7;color:#263246;margin-left:8px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#output{min-height:190px;white-space:pre-wrap;background:#101722;color:#e8eef8;border-radius:10px;padding:16px;line-height:1.6;overflow-wrap:anywhere}
+.note{font-size:13px;color:#6b7583}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}body{padding:18px 12px}}
+</style>
+</head>
+<body><main class="wrap">
+<header><h1>阿科 · AI 视频提示词生成器</h1><p>填写人物、动作和场景，生成一段适合 Wan 2.2 图生视频测试的英文提示词。先从简单动作开始，再逐步增加复杂度。</p></header>
+<section class="panel"><div class="grid">
+<div><label for="person">人物</label><input id="person" value="一位年长的中国爷爷"></div>
+<div><label for="start">起始状态</label><input id="start" value="坐在木椅上"></div>
+<div><label for="action">动作顺序</label><textarea id="action">身体微微前倾，双手扶住椅子扶手，慢慢站起来；站稳后停顿片刻，再向前缓慢走几步。</textarea></div>
+<div><label for="scene">场景</label><input id="scene" value="安静的中国乡村院子，地面是青砖"></div>
+<div><label for="camera">镜头</label><select id="camera"><option>固定机位，一镜到底，不切镜</option><option>缓慢跟随人物移动，连续镜头</option><option>轻微手持纪录片质感，连续镜头</option></select></div>
+<div><label for="style">画面风格</label><select id="style"><option>真实电影纪录片风格</option><option>自然生活纪录片风格</option><option>温暖怀旧电影质感</option><option>写实摄影风格</option></select></div>
+<div class="full"><label for="extra">补充要求（可选）</label><input id="extra" placeholder="例如：人物穿深蓝色旧外套，保持面部和衣服一致"></div>
+</div><div class="actions"><button id="make">生成提示词</button><button class="secondary" id="reset">恢复示例</button></div></section>
+<section class="panel"><label>生成结果（英文 Prompt）</label><div id="output">点击“生成提示词”，这里会出现结果。</div><div class="actions"><button id="copy">复制提示词</button></div><p class="note">提示：提示词只能引导模型，不能保证每个动作都准确执行。人物起身、转身、行走等复杂动作，建议先用较短视频测试。</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function generate(){
+ const person=$('person').value.trim(), start=$('start').value.trim(), action=$('action').value.trim(), scene=$('scene').value.trim(), camera=$('camera').value, style=$('style').value, extra=$('extra').value.trim();
+ const text=`A realistic video of ${person}, initially ${start}, in ${scene}. ${action} The movement is continuous, natural and physically plausible. Preserve the same face, identity, body proportions and clothing throughout the entire video. ${camera}. ${style}. ${extra}`.replace(/\\s+/g,' ').trim();
+ $('output').textContent=text;
+}
+$('make').addEventListener('click',generate);
+$('copy').addEventListener('click',async()=>{const t=$('output').textContent;if(!t||t.startsWith('点击'))return;try{await navigator.clipboard.writeText(t);$('copy').textContent='已复制';setTimeout(()=>$('copy').textContent='复制提示词',1400)}catch(e){$('copy').textContent='请手动选择复制'}});
+$('reset').addEventListener('click',()=>{ $('person').value='一位年长的中国爷爷';$('start').value='坐在木椅上';$('action').value='身体微微前倾，双手扶住椅子扶手，慢慢站起来；站稳后停顿片刻，再向前缓慢走几步。';$('scene').value='安静的中国乡村院子，地面是青砖';$('camera').selectedIndex=0;$('style').selectedIndex=0;$('extra').value='';generate();});
+generate();
+</script></body></html>
